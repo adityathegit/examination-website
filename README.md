@@ -1,5 +1,3 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
-
 ## Getting Started
 
 First, run the development server:
@@ -16,21 +14,42 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Dependencies For The Project
 
-## Learn More
+Run the following commands to install the required dependencies and initialize the database:
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Install Production Dependencies
+```bash
+npm i @prisma/client zod jose bcryptjs katex @monaco-editor/react
+```
+This installs the core libraries needed when the app is running in production:
+* **`@prisma/client`**: A type-safe database client used to query and write data to your database.
+* **`zod`**: A TypeScript-first schema validation library used to validate incoming user inputs, forms, and API requests.
+* **`jose`**: A modern library for creating, signing, and verifying JSON Web Tokens (JWT) for user authentication and sessions.
+* **`bcryptjs`**: A password-hashing library used to securely encrypt user passwords before storing them in the database.
+* **`katex`**: A fast math typesetting library used to render LaTeX mathematical equations on the frontend.
+* **`@monaco-editor/react`**: A React wrapper for the Monaco Editor (the engine behind VS Code), embedding a full-featured code editor in the browser.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Install Development Dependencies
+```bash
+npm i -D prisma @types/bcryptjs tsx
+```
+This installs tools needed only during local development and building (`-D` saves them under `devDependencies`):
+* **`prisma`**: The Prisma CLI tool used to manage database schemas, contracts, and migrations.
+* **`@types/bcryptjs`**: TypeScript type definitions for `bcryptjs` to provide autocomplete and type-checking.
+* **`tsx`**: A fast execution tool used to run TypeScript files directly in Node.js (commonly used for database seeding scripts).
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Initialize Prisma ORM with PostgreSQL
+```bash
+npx prisma orm init --target postgres
+```
+This initializes **Prisma ORM (v8)** configured for **PostgreSQL**. Unlike older versions, it automatically installs the Postgres runtime driver packages (`@prisma/orm-postgres`, `pg`, and `dotenv`) and scaffolds the following files:
+* **`prisma/schema.prisma` (or `.ts`)**: Your database contract/schema file where you define your tables (models) and relationships.
+* **`prisma/db.ts`**: A pre-configured database client instance ready to import and run queries in your app.
+* **`prisma.config.ts`**: The Prisma configuration file that loads your environment variables.
+* **`.env.example` (and `.env`)**: Environment variable files containing a placeholder `DATABASE_URL` connection string where you will paste your PostgreSQL credentials.

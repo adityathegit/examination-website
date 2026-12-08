@@ -15,8 +15,10 @@ const globalForDB = globalThis as unknown as {
   prisma: ReturnType<typeof db> | undefined; 
 };
 
-export const prisma = globalForDB.prisma ?? db();
+const prisma = globalForDB.prisma ?? db();
 
 if(process.env.NODE_ENV !== 'production') {
   globalForDB.prisma = prisma;
 }
+
+export default prisma;

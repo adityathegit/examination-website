@@ -9,6 +9,7 @@ export default function LoginPage() {
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
+        setError("");
         const form = new FormData(e.currentTarget);
         const res = await fetch("/api/auth/login", {
             method: "POST",
@@ -16,8 +17,22 @@ export default function LoginPage() {
             body: JSON.stringify(Object.fromEntries(form))
         });
         const data = await res.json();
-        if(!res.ok) return setError(data.error);
-        router.push(data.role === "STUDENT" ? "/dashboard" : "/admin/dashboard");
+        if(!res.ok) { 
+            setError(data.error || "Invalid Credentials");
+            return;
+        };
+
+        if(data.role === "STUDENT") {
+            router.push("/dashboard");
+        }
+        else if(data.role === "ADMIN") {
+            router.push("/admin/dashboard");
+        }
+        else {
+            setError("Unauthorized  Role");
+            return;
+        }
+        
         router.refresh();
     }
 
@@ -27,7 +42,7 @@ export default function LoginPage() {
             <input name="email" type="email" placeholder="Email" className="w-full rounded border p-2" />
             <input name="password" type="password" placeholder="Password" className="w-full rounded border p-2" />
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <button className="w-full rounded bg-blue-600 p-2 text-white">Login</button>
+            <button className="w-full rounded bg-blue-600 p-2 text-white cursor-pointer">Login</button>
         </form>
     );
 }

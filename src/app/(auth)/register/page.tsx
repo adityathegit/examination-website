@@ -1,5 +1,8 @@
 "use client"
 
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -16,20 +19,49 @@ export default function RegisterPage() {
             body: JSON.stringify(Object.fromEntries(form))
         })
         const data = await res.json();
-        if(!res.ok) return setError(data.error);
+        if (!res.ok) return setError(data.error);
         router.push("/dashboard");
         router.refresh();
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
-            <h1 className="text-2xl font-semibold">Sign in</h1>
-            <input name="name" type="text" required placeholder="Name" className="w-full rounded border p-2" />
-            <input name="email" type="email" required placeholder="Email" className="w-full rounded border p-2" />
-            <input name="password" type="password" required placeholder="Password" className="w-full rounded
- border p-2" />
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <button className="w-full rounded bg-blue-600 p-2 text-white">Register</button>
-        </form>
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-xl font-bold text-slate-900">Create Account</h1>
+                <p className="text-xs text-slate-600">Register as a candidate for upcoming examinations</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+                <Input
+                    id="name"
+                    label="Full Name"
+                    placeholder="Aarav Sharma"
+                    required
+                />
+                <Input
+                    id="email"
+                    type="email"
+                    label="Email Address"
+                    placeholder="aarav@example.com"
+                    required
+                />
+                <Input
+                    id="password"
+                    type="password"
+                    label="Password"
+                    placeholder="••••••••"
+                    required
+                />
+                <Button type="submit" className="w-full">
+                    Register
+                </Button>
+            </form>
+            <p className="text-center text-xs text-slate-600">
+                Already registered?{" "}
+                <Link href="/login" className="font-semibold text-blue-600 hover:underline">
+                    Sign In
+                </Link>
+            </p>
+        </div>
     );
 }

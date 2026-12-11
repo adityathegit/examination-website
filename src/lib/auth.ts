@@ -2,6 +2,7 @@ import { Role, SessionPayload } from "@/types/user";
 import { SignJWT, jwtVerify } from "jose";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import prisma from "../../prisma/db";
 
 const alg = 'HS256';
 
@@ -12,6 +13,10 @@ const secret = new TextEncoder().encode(secretKey);
 
 const cookie = "session";
 const maxAge = 60 * 60 * 8;
+
+export function isAdminRole(role: Role): boolean {
+    return role === "ADMIN" || role === "INSTRUCTOR";
+}
 
 export async function verifyToken(jwtToken?: string): Promise<SessionPayload | null> {
     if(!jwtToken) return null;
@@ -39,17 +44,30 @@ export async function createSession(payload: SessionPayload) {
     });
 }
 
-export async function destorySession() {
+export async function destroySession() {
     (await cookies()).delete(cookie);
 }
+
+export const destorySession = destroySession;
 
 export async function getSession() {
     return verifyToken(((await cookies()).get(cookie)?.value));
 }
 
+export async function getCurrentUser() {
+    const session = await getSession();
+    if (!session) return null;
+    return prisma.orm.public.User
+        .whereUnique({ id: session.userId })
+        .select("id", "name", "email", "role")
+        .first();
+}
+
 export async function requireUser(roles?: Role[]) {
     const session = await getSession();
     if(!session) redirect("/login");
-    if(roles && !roles.includes(session.role)) redirect("/dashboard");
+    if(roles && !roles.includes(session.role)) {
+        redirect(isAdminRole(session.role) ? "/admin/dashboard" : "/dashboard");
+    }
     return session;
 }

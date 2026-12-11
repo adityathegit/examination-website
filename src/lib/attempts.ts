@@ -1,8 +1,12 @@
 import prisma from "../../prisma/db";
 import { calculateScore } from "./scoring";
 
-export function getAttemptDeadline(startedAt: Date, durationMin: number) {
-    return new Date(startedAt.getTime() + durationMin * 60_000);
+export function getAttemptDeadline(startedAt: Date, durationMin: number, endsAt?: Date | null) {
+    const durationDeadline = startedAt.getTime() + durationMin * 60_000;
+    if (endsAt && endsAt.getTime() < durationDeadline) {
+        return new Date(endsAt.getTime());
+    }
+    return new Date(durationDeadline);
 }
 
 export async function finalizeAttempt(attemptId: string, userId: string) {
@@ -47,17 +51,19 @@ export async function finalizeAttempt(attemptId: string, userId: string) {
         })
 }
 
-export async function assertAttemtOpen(attemptId: string, userId: string) {
+export async function assertAttemptOpen(attemptId: string, userId: string) {
     const attempt = await prisma.orm.public.Attempt
         .where({id: attemptId, userId})
         .include("exam")
         .first()
 
-    if(!attempt || attempt.status !== "IN_PROGRESS") throw new Error("Attempt Closed");
-    const deadline = getAttemptDeadline(attempt.startedAt, attempt.exam.durationMin);
+    if(!attempt || attempt.status !== "IN_PROGRESS" || !attempt.exam) throw new Error("Attempt Closed");
+    const deadline = getAttemptDeadline(attempt.startedAt, attempt.exam.durationMin, attempt.exam.endsAt);
     if(Date.now() > deadline.getTime() + 15_000) {
         await finalizeAttempt(attemptId, userId);
         throw new Error("Time is up");
     } 
     return attempt;
 }
+
+export const assertAttemtOpen = assertAttemptOpen;

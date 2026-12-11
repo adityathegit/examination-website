@@ -19,7 +19,7 @@ export async function proxy(req: NextRequest) {
         return NextResponse.redirect(new URL(to, req.url));
     }
     
-    if(isAdminArea && session?.role === "STUDENT") {
+    if(isAdminArea && session && session.role !== "ADMIN" && session.role !== "INSTRUCTOR") {
         return NextResponse.redirect(new URL("/dashboard", req.url));
     }
 

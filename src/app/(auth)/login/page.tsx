@@ -9,34 +9,42 @@ import { Input } from "@/components/ui/Input";
 export default function LoginPage() {
     const router = useRouter();
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setError("");
-        const form = new FormData(e.currentTarget);
-        const res = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.fromEntries(form))
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            setError(data.error || "Invalid Credentials");
-            return;
-        };
+        setLoading(true);
+        try {
+            const form = new FormData(e.currentTarget);
+            const res = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(Object.fromEntries(form))
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || "Invalid Credentials");
+                return;
+            }
 
-        if (data.role === "STUDENT") {
-            router.push("/dashboard");
-        }
-        else if (data.role === "ADMIN") {
-            router.push("/admin/dashboard");
-        }
-        else {
-            setError("Unauthorized  Role");
-            return;
-        }
+            if (data.role === "STUDENT") {
+                router.push("/dashboard");
+            }
+            else if (data.role === "ADMIN" || data.role === "INSTRUCTOR") {
+                router.push("/admin/dashboard");
+            }
+            else {
+                setError("Unauthorized Role");
+                return;
+            }
 
-        router.refresh();
+            router.refresh();
+        } catch {
+            setError("Unable to sign in. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -45,6 +53,12 @@ export default function LoginPage() {
                 <h1 className="text-xl font-bold text-slate-900">Sign In</h1>
                 <p className="text-xs text-slate-600">Enter your credentials to access the exam portal</p>
             </div>
+
+            {error && (
+                <div className="border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    {error}
+                </div>
+            )}
 
             <form onSubmit={ handleSubmit } className="space-y-4">
                 <Input
@@ -59,10 +73,11 @@ export default function LoginPage() {
                     name="password"
                     label="Password"
                     placeholder="••••••••"
+                    minLength={8}
                     required
                 />
-                <Button className="w-full">
-                    Login
+                <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? "Signing In..." : "Login"}
                 </Button>
             </form>
 

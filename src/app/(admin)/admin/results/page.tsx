@@ -1,43 +1,65 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 
-const candidateScores = [
-  {
-    rollNo: "ROLL-2041",
-    name: "Aarav Sharma",
-    exam: "All-India Mock Test 01 (PCM)",
-    score: 214,
-    total: 300,
-    warnings: 0,
-    status: "Submitted",
-  },
-  {
-    rollNo: "ROLL-2042",
-    name: "Diya Patil",
-    exam: "All-India Mock Test 01 (PCM)",
-    score: 248,
-    total: 300,
-    warnings: 0,
-    status: "Submitted",
-  },
-  {
-    rollNo: "ROLL-2043",
-    name: "Rohan Deshmukh",
-    exam: "All-India Mock Test 01 (PCM)",
-    score: 112,
-    total: 300,
-    warnings: 3,
-    status: "Auto-Submitted",
-  },
-];
+type AdminResultRow = {
+  attemptId: string;
+  userId: string;
+  candidateName: string;
+  candidateEmail: string;
+  examId: string;
+  examTitle: string;
+  score: number;
+  total: number;
+  warnings: number;
+  status: "Submitted" | "Auto-Submitted" | "In Progress";
+};
+
+function escapeCsvCell(value: string | number): string {
+  const str = String(value);
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
 export default function AdminResultsPage() {
+  const [results, setResults] = useState<AdminResultRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadResults() {
+      try {
+        const res = await fetch("/api/admin/results");
+        const data = await res.json();
+        if (active && res.ok) {
+          setResults(data.results ?? []);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadResults();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   function handleExportCsv() {
-    const header = "Roll No,Name,Exam,Score,Total,Warnings,Status\n";
-    const rows = candidateScores
-      .map((r) => `${r.rollNo},"${r.name}","${r.exam}",${r.score},${r.total},${r.warnings},${r.status}`)
+    const header = "Email,Name,Exam,Score,Total,Warnings,Status\n";
+    const rows = results
+      .map((r) =>
+        [
+          escapeCsvCell(r.candidateEmail),
+          escapeCsvCell(r.candidateName),
+          escapeCsvCell(r.examTitle),
+          r.score,
+          r.total,
+          r.warnings,
+          escapeCsvCell(r.status),
+        ].join(",")
+      )
       .join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -52,10 +74,19 @@ export default function AdminResultsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Results & Proctoring Logs</h1>
-          <p className="text-xs text-slate-600">Review candidate scores, tab-switch violations, and export CSV reports</p>
+          <h1 className="text-xl font-bold text-slate-900">
+            Results & Proctoring Logs
+          </h1>
+          <p className="text-xs text-slate-600">
+            Review candidate scores, tab-switch violations, and export CSV
+            reports
+          </p>
         </div>
-        <Button variant="secondary" onClick={handleExportCsv}>
+        <Button
+          variant="secondary"
+          onClick={handleExportCsv}
+          disabled={results.length === 0}
+        >
           Export CSV
         </Button>
       </div>
@@ -64,7 +95,7 @@ export default function AdminResultsPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-300 bg-slate-100 text-xs font-semibold uppercase text-slate-600">
             <tr>
-              <th className="px-4 py-3">Roll No</th>
+              <th className="px-4 py-3">Candidate Email</th>
               <th className="px-4 py-3">Candidate Name</th>
               <th className="px-4 py-3">Examination</th>
               <th className="px-4 py-3">Score</th>
@@ -73,24 +104,58 @@ export default function AdminResultsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {candidateScores.map((row) => (
-              <tr key={row.rollNo}>
-                <td className="px-4 py-3 font-mono text-xs font-bold text-slate-700">{row.rollNo}</td>
-                <td className="px-4 py-3 font-medium text-slate-900">{row.name}</td>
-                <td className="px-4 py-3 text-slate-600">{row.exam}</td>
-                <td className="px-4 py-3 font-bold text-slate-900">
-                  {row.score} / {row.total}
-                </td>
-                <td className="px-4 py-3">
-                  <Badge variant={row.warnings > 0 ? "danger" : "neutral"}>{row.warnings} Flags</Badge>
-                </td>
-                <td className="px-4 py-3">
-                  <Badge variant={row.status === "Auto-Submitted" ? "warning" : "success"}>
-                    {row.status}
-                  </Badge>
+            {loading ? (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-4 py-6 text-center text-xs text-slate-500"
+                >
+                  Loading candidate results...
                 </td>
               </tr>
-            ))}
+            ) : results.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="px-4 py-6 text-center text-xs text-slate-500"
+                >
+                  No examination attempts recorded yet.
+                </td>
+              </tr>
+            ) : (
+              results.map((row) => (
+                <tr key={row.attemptId}>
+                  <td className="px-4 py-3 font-mono text-xs font-bold text-slate-700">
+                    {row.candidateEmail}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-slate-900">
+                    {row.candidateName}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">{row.examTitle}</td>
+                  <td className="px-4 py-3 font-bold text-slate-900">
+                    {row.score} / {row.total}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge variant={row.warnings > 0 ? "danger" : "neutral"}>
+                      {row.warnings} Flags
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge
+                      variant={
+                        row.status === "Auto-Submitted"
+                          ? "warning"
+                          : row.status === "Submitted"
+                          ? "success"
+                          : "info"
+                      }
+                    >
+                      {row.status}
+                    </Badge>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

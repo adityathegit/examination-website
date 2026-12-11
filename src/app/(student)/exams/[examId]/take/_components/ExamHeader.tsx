@@ -6,6 +6,7 @@ type Props = {
   candidateName: string;
   candidateId: string;
   initialSeconds: number;
+  timerEnabled?: boolean;
   warningsCount: number;
   onTimeUp: () => void;
   onOpenInstructions: () => void;
@@ -16,11 +17,16 @@ export function ExamHeader({
   candidateName,
   candidateId,
   initialSeconds,
+  timerEnabled = true,
   warningsCount,
   onTimeUp,
   onOpenInstructions,
 }: Props) {
-  const { formattedTime, isLowTime } = useExamTimer(initialSeconds, onTimeUp);
+  const { formattedTime, isLowTime } = useExamTimer(
+    initialSeconds,
+    onTimeUp,
+    timerEnabled
+  );
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-300 bg-white px-6 py-3">

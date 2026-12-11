@@ -13,7 +13,7 @@ export type ExamQuestion = {
     options: ExamOption[];
 }
 
-export type AnswerMap = Record<string, { selectedOptionIds: string; codeAnswer?: string }>;
+export type AnswerMap = Record<string, { selectedOptionIds: string[]; codeAnswer?: string }>;
 
 export type QuestionStatus =
   | "not-visited"

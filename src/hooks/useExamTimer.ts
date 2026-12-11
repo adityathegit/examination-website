@@ -1,20 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export function useExamTimer(initialSeconds: number, onTimeUp: () => void) {
+export function useExamTimer(
+  initialSeconds: number,
+  onTimeUp: () => void,
+  enabled = true
+) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const [prevInitial, setPrevInitial] = useState(initialSeconds);
+
+  if (prevInitial !== initialSeconds) {
+    setPrevInitial(initialSeconds);
+    setSecondsLeft(initialSeconds);
+  }
+
+  const onTimeUpRef = useRef(onTimeUp);
+  const firedRef = useRef(false);
 
   useEffect(() => {
-    if (secondsLeft <= 0) {
-      onTimeUp();
-      return;
-    }
+    onTimeUpRef.current = onTimeUp;
+  }, [onTimeUp]);
 
-    const timer = setInterval(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
+  useEffect(() => {
+    if (!enabled) return;
 
-    return () => clearInterval(timer);
-  }, [secondsLeft, onTimeUp]);
+    firedRef.current = false;
+    const deadlineMs = Date.now() + Math.max(0, initialSeconds) * 1000;
+
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining <= 0 && !firedRef.current) {
+        firedRef.current = true;
+        onTimeUpRef.current();
+      }
+    };
+
+    const immediate = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(immediate);
+      clearInterval(timer);
+    };
+  }, [initialSeconds, enabled]);
 
   const hours = Math.floor(secondsLeft / 3600);
   const minutes = Math.floor((secondsLeft % 3600) / 60);
@@ -25,6 +52,6 @@ export function useExamTimer(initialSeconds: number, onTimeUp: () => void) {
   return {
     secondsLeft,
     formattedTime: `${format(hours)}:${format(minutes)}:${format(seconds)}`,
-    isLowTime: secondsLeft <= 300,
+    isLowTime: enabled && secondsLeft <= 300,
   };
 }

@@ -1,4 +1,7 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { Navbar } from "@/components/shared/Navbar";
+import { getCurrentUser, isAdminRole } from "@/lib/auth";
 
 const adminNavItems = [
   { label: "Dashboard", href: "/admin/dashboard" },
@@ -7,10 +10,31 @@ const adminNavItems = [
   { label: "Results", href: "/admin/results" },
 ];
 
+async function AdminNavbar() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  if (!isAdminRole(user.role)) redirect("/dashboard");
+
+  const roleLabel = user.role === "ADMIN" ? "Admin" : "Instructor";
+  return (
+    <Navbar
+      title="Exam Time Admin Panel"
+      items={adminNavItems}
+      userName={`${roleLabel} • ${user.name}`}
+    />
+  );
+}
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar title="CBT Admin Console" items={adminNavItems} userName="Admin • Prof. Kulkarni" />
+      <Suspense
+        fallback={
+          <header className="h-13.25 border-b border-slate-300 bg-white" />
+        }
+      >
+        <AdminNavbar />
+      </Suspense>
       <main className="mx-auto max-w-7xl p-6">{children}</main>
     </div>
   );

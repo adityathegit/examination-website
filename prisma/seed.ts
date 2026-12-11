@@ -9,7 +9,8 @@ async function main() {
             email: "admin@example.com", 
             role: "ADMIN",
             passwordHash: await bcrypt.hash("ChangeMe123!", 12) 
-        }
+        },
+        conflictOn: { email: "admin@example.com" },
     })
 }
 

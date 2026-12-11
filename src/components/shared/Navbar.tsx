@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 type NavItem = {
@@ -16,6 +16,18 @@ type Props = {
 };
 
 export function Navbar({ title, items, userName }: Props) {
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        const res = await fetch("/api/auth/logout", {
+            method: "POST",
+        })
+        const data = await res.json();
+        if(!data.ok) return;
+        router.push("/");
+        router.refresh();
+    }
+
   const pathname = usePathname();
 
   return (
@@ -47,11 +59,9 @@ export function Navbar({ title, items, userName }: Props) {
 
         <div className="flex items-center gap-4">
           {userName && <span className="text-xs font-medium text-slate-600">{userName}</span>}
-          <Link href="/login">
-            <Button variant="ghost" size="sm">
+            <Button onClick={handleLogout} variant="ghost" size="sm">
               Logout
             </Button>
-          </Link>
         </div>
       </div>
     </header>

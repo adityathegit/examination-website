@@ -46,22 +46,22 @@ export default function LoginPage() {
                 <p className="text-xs text-slate-600">Enter your credentials to access the exam portal</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={ handleSubmit } className="space-y-4">
                 <Input
-                    id="email"
                     type="email"
+                    name="email"
                     label="Email"
                     placeholder="student@example.com"
                     required
                 />
                 <Input
-                    id="password"
                     type="password"
+                    name="password"
                     label="Password"
                     placeholder="••••••••"
                     required
                 />
-                <Button type="submit" className="w-full">
+                <Button className="w-full">
                     Login
                 </Button>
             </form>

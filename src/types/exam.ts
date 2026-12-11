@@ -11,3 +11,27 @@ export type ExamQuestion = {
 }
 
 export type AnswerMap = Record<string, { selectedOptionIds: string; codeAnswer?: string }>;
+
+export type QuestionStatus =
+  | "not-visited"
+  | "not-answered"
+  | "answered"
+  | "marked"
+  | "answered-marked";
+
+  export type ExamSummary = {
+  id: string;
+  title: string;
+  subject: string;
+  durationMinutes: number;
+  totalQuestions: number;
+  totalMarks: number;
+  scheduledAt: string;
+  status: "upcoming" | "live" | "completed";
+};
+
+export type PaletteItem = {
+  id: string;
+  number: number;
+  status: QuestionStatus;
+};

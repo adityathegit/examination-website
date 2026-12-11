@@ -33,20 +33,20 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <Input
-                    id="name"
+                    name="name"
                     label="Full Name"
                     placeholder="Aarav Sharma"
                     required
                 />
                 <Input
-                    id="email"
+                    name="email"
                     type="email"
                     label="Email Address"
                     placeholder="aarav@example.com"
                     required
                 />
                 <Input
-                    id="password"
+                    name="password"
                     type="password"
                     label="Password"
                     placeholder="••••••••"

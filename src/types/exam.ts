@@ -1,11 +1,14 @@
 export type QuestionType = "MCQ_SINGLE" | "MCQ_MULTI" | "CODING";
 
-export type ExamOption = { id: string; text: string };
+export type ExamOption = { id: string; label: string; text: string };
 export type ExamQuestion = {
     id: string;
+    sectionId: string;
+    number: number;
     type: QuestionType;
     text: string;
     marks: number;
+    negativeMarks: number;
     codeStub?: string | null;
     options: ExamOption[];
 }
@@ -34,4 +37,10 @@ export type PaletteItem = {
   id: string;
   number: number;
   status: QuestionStatus;
+};
+
+export type Section = {
+  id: string;
+  name: string;
+  questionCount: number;
 };

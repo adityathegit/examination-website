@@ -11,7 +11,7 @@ type Props = {
   confirmVariant?: "primary" | "danger";
 };
 
-export function ExamModal({
+export function Modal({
   isOpen,
   title,
   children,
